@@ -1,0 +1,218 @@
+{
+  "CNSHA": {
+    "name": "Shanghai",
+    "country": "CN",
+    "lat": 31.22,
+    "lon": 121.47,
+    "type": "mega-hub",
+    "capacity_teu": 47000000,
+    "handling_days": 1.5
+  },
+  "CNNGB": {
+    "name": "Ningbo",
+    "country": "CN",
+    "lat": 29.86,
+    "lon": 121.55,
+    "type": "hub",
+    "capacity_teu": 33000000,
+    "handling_days": 1.0
+  },
+  "CNYTN": {
+    "name": "Yantian (Shenzhen)",
+    "country": "CN",
+    "lat": 22.57,
+    "lon": 114.27,
+    "type": "hub",
+    "capacity_teu": 14000000,
+    "handling_days": 1.0
+  },
+  "CNQIN": {
+    "name": "Qingdao",
+    "country": "CN",
+    "lat": 36.07,
+    "lon": 120.38,
+    "type": "hub",
+    "capacity_teu": 23000000,
+    "handling_days": 1.0
+  },
+  "KRPUS": {
+    "name": "Busan",
+    "country": "KR",
+    "lat": 35.1,
+    "lon": 129.04,
+    "type": "hub",
+    "capacity_teu": 22000000,
+    "handling_days": 1.0
+  },
+  "SGSIN": {
+    "name": "Singapore",
+    "country": "SG",
+    "lat": 1.29,
+    "lon": 103.85,
+    "type": "mega-hub",
+    "capacity_teu": 37000000,
+    "handling_days": 1.0
+  },
+  "MYTPP": {
+    "name": "Tanjung Pelepas",
+    "country": "MY",
+    "lat": 1.36,
+    "lon": 103.55,
+    "type": "hub",
+    "capacity_teu": 9000000,
+    "handling_days": 0.8
+  },
+  "LKCMB": {
+    "name": "Colombo",
+    "country": "LK",
+    "lat": 6.93,
+    "lon": 79.85,
+    "type": "hub",
+    "capacity_teu": 7000000,
+    "handling_days": 1.0
+  },
+  "INJNK": {
+    "name": "Jawaharlal Nehru",
+    "country": "IN",
+    "lat": 18.95,
+    "lon": 72.95,
+    "type": "regional",
+    "capacity_teu": 5000000,
+    "handling_days": 1.5
+  },
+  "JOAQB": {
+    "name": "Aqaba",
+    "country": "JO",
+    "lat": 29.52,
+    "lon": 35.0,
+    "type": "regional",
+    "capacity_teu": 800000,
+    "handling_days": 1.0
+  },
+  "AEDXB": {
+    "name": "Jebel Ali (Dubai)",
+    "country": "AE",
+    "lat": 24.98,
+    "lon": 55.07,
+    "type": "hub",
+    "capacity_teu": 15000000,
+    "handling_days": 1.0
+  },
+  "EGPSD": {
+    "name": "Port Said",
+    "country": "EG",
+    "lat": 31.25,
+    "lon": 32.28,
+    "type": "hub",
+    "capacity_teu": 5500000,
+    "handling_days": 0.5
+  },
+  "NLRTM": {
+    "name": "Rotterdam",
+    "country": "NL",
+    "lat": 51.95,
+    "lon": 4.14,
+    "type": "mega-hub",
+    "capacity_teu": 15300000,
+    "handling_days": 1.5
+  },
+  "DEHAM": {
+    "name": "Hamburg",
+    "country": "DE",
+    "lat": 53.55,
+    "lon": 9.99,
+    "type": "hub",
+    "capacity_teu": 8900000,
+    "handling_days": 1.5
+  },
+  "BEANR": {
+    "name": "Antwerp",
+    "country": "BE",
+    "lat": 51.23,
+    "lon": 4.4,
+    "type": "hub",
+    "capacity_teu": 12000000,
+    "handling_days": 1.5
+  },
+  "GBFXT": {
+    "name": "Felixstowe",
+    "country": "GB",
+    "lat": 51.95,
+    "lon": 1.35,
+    "type": "hub",
+    "capacity_teu": 4100000,
+    "handling_days": 1.5
+  },
+  "ESBCN": {
+    "name": "Barcelona",
+    "country": "ES",
+    "lat": 41.35,
+    "lon": 2.16,
+    "type": "regional",
+    "capacity_teu": 3400000,
+    "handling_days": 1.0
+  },
+  "USLAX": {
+    "name": "Los Angeles",
+    "country": "US",
+    "lat": 33.74,
+    "lon": -118.27,
+    "type": "mega-hub",
+    "capacity_teu": 10700000,
+    "handling_days": 2.0
+  },
+  "USLGB": {
+    "name": "Long Beach",
+    "country": "US",
+    "lat": 33.75,
+    "lon": -118.22,
+    "type": "hub",
+    "capacity_teu": 10000000,
+    "handling_days": 2.0
+  },
+  "USNYC": {
+    "name": "New York",
+    "country": "US",
+    "lat": 40.64,
+    "lon": -74.04,
+    "type": "hub",
+    "capacity_teu": 9500000,
+    "handling_days": 2.0
+  },
+  "CAHAL": {
+    "name": "Halifax",
+    "country": "CA",
+    "lat": 44.64,
+    "lon": -63.58,
+    "type": "regional",
+    "capacity_teu": 600000,
+    "handling_days": 1.0
+  },
+  "ZADUR": {
+    "name": "Durban",
+    "country": "ZA",
+    "lat": -29.87,
+    "lon": 31.02,
+    "type": "regional",
+    "capacity_teu": 2900000,
+    "handling_days": 1.5
+  },
+  "BRSSZ": {
+    "name": "Santos",
+    "country": "BR",
+    "lat": -23.95,
+    "lon": -46.33,
+    "type": "regional",
+    "capacity_teu": 4000000,
+    "handling_days": 2.0
+  },
+  "AUBNE": {
+    "name": "Brisbane",
+    "country": "AU",
+    "lat": -27.38,
+    "lon": 153.18,
+    "type": "regional",
+    "capacity_teu": 1200000,
+    "handling_days": 1.5
+  }
+}

@@ -1,0 +1,422 @@
+[
+  {
+    "route_id": "RT-001",
+    "truck_id": "TRK-NLRTM-01",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-001",
+        "city": "Amsterdam",
+        "lat": 52.53,
+        "lon": 5.11,
+        "demand_teu": 3,
+        "arrival_time": "07:25",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 115.4
+      },
+      {
+        "location_id": "ILD-003",
+        "city": "Eindhoven",
+        "lat": 52.4,
+        "lon": 4.85,
+        "demand_teu": 1,
+        "arrival_time": "08:16",
+        "wait_min": 0,
+        "tw_close": "20:00",
+        "dist_from_prev_km": 28.5
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 230.9,
+    "duration_h": 3.8,
+    "cost_usd": 595.72,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-002",
+    "truck_id": "TRK-NLRTM-02",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-002",
+        "city": "Utrecht",
+        "lat": 52.4,
+        "lon": 5.01,
+        "demand_teu": 3,
+        "arrival_time": "07:11",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 97.0
+      },
+      {
+        "location_id": "ILD-018",
+        "city": "Ghent",
+        "lat": 52.17,
+        "lon": 4.41,
+        "demand_teu": 1,
+        "arrival_time": "08:25",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 60.2
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 195.5,
+    "duration_h": 3.4,
+    "cost_usd": 469.2,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-004",
+    "truck_id": "TRK-NLRTM-03",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-004",
+        "city": "Antwerp",
+        "lat": 52.21,
+        "lon": 4.39,
+        "demand_teu": 3,
+        "arrival_time": "06:30",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 42.0
+      }
+    ],
+    "n_stops": 1,
+    "total_teu": 3,
+    "total_km": 84.0,
+    "duration_h": 1.5,
+    "cost_usd": 187.32,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-005",
+    "truck_id": "TRK-NLRTM-04",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-005",
+        "city": "Brussels",
+        "lat": 52.12,
+        "lon": 4.34,
+        "demand_teu": 2,
+        "arrival_time": "06:21",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 29.2
+      },
+      {
+        "location_id": "ILD-017",
+        "city": "Lille",
+        "lat": 52.27,
+        "lon": 4.14,
+        "demand_teu": 2,
+        "arrival_time": "07:11",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 26.9
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 100.6,
+    "duration_h": 2.2,
+    "cost_usd": 253.51,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-006",
+    "truck_id": "TRK-NLRTM-05",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-021",
+        "city": "Essen",
+        "lat": 52.6,
+        "lon": 4.62,
+        "demand_teu": 1,
+        "arrival_time": "07:13",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 99.1
+      },
+      {
+        "location_id": "ILD-006",
+        "city": "Cologne",
+        "lat": 52.7,
+        "lon": 4.69,
+        "demand_teu": 2,
+        "arrival_time": "07:54",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 15.1
+      },
+      {
+        "location_id": "ILD-007",
+        "city": "D\u00fcsseldorf",
+        "lat": 52.62,
+        "lon": 4.65,
+        "demand_teu": 1,
+        "arrival_time": "08:32",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 11.6
+      }
+    ],
+    "n_stops": 3,
+    "total_teu": 4,
+    "total_km": 228.5,
+    "duration_h": 4.3,
+    "cost_usd": 534.69,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-008",
+    "truck_id": "TRK-NLRTM-06",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-019",
+        "city": "Li\u00e8ge",
+        "lat": 52.41,
+        "lon": 4.44,
+        "demand_teu": 1,
+        "arrival_time": "06:50",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 68.9
+      },
+      {
+        "location_id": "ILD-008",
+        "city": "Dortmund",
+        "lat": 52.64,
+        "lon": 4.58,
+        "demand_teu": 2,
+        "arrival_time": "07:45",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 34.1
+      },
+      {
+        "location_id": "ILD-020",
+        "city": "Aachen",
+        "lat": 52.51,
+        "lon": 4.53,
+        "demand_teu": 1,
+        "arrival_time": "08:29",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 18.6
+      }
+    ],
+    "n_stops": 3,
+    "total_teu": 4,
+    "total_km": 206.2,
+    "duration_h": 4.0,
+    "cost_usd": 447.45,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-009",
+    "truck_id": "TRK-NLRTM-07",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-009",
+        "city": "Frankfurt",
+        "lat": 52.83,
+        "lon": 4.44,
+        "demand_teu": 3,
+        "arrival_time": "07:32",
+        "wait_min": 0,
+        "tw_close": "20:00",
+        "dist_from_prev_km": 124.9
+      }
+    ],
+    "n_stops": 1,
+    "total_teu": 3,
+    "total_km": 249.8,
+    "duration_h": 3.6,
+    "cost_usd": 549.56,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-010",
+    "truck_id": "TRK-NLRTM-08",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-010",
+        "city": "Stuttgart",
+        "lat": 52.97,
+        "lon": 4.28,
+        "demand_teu": 2,
+        "arrival_time": "07:44",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 142.3
+      },
+      {
+        "location_id": "ILD-012",
+        "city": "Hannover",
+        "lat": 52.9,
+        "lon": 4.61,
+        "demand_teu": 2,
+        "arrival_time": "08:36",
+        "wait_min": 0,
+        "tw_close": "20:00",
+        "dist_from_prev_km": 29.3
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 309.5,
+    "duration_h": 4.8,
+    "cost_usd": 758.28,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-011",
+    "truck_id": "TRK-NLRTM-09",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-011",
+        "city": "Munich",
+        "lat": 53.27,
+        "lon": 3.87,
+        "demand_teu": 1,
+        "arrival_time": "08:16",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 184.9
+      },
+      {
+        "location_id": "ILD-024",
+        "city": "Zurich",
+        "lat": 53.15,
+        "lon": 4.11,
+        "demand_teu": 1,
+        "arrival_time": "09:05",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 26.0
+      },
+      {
+        "location_id": "ILD-023",
+        "city": "Nuremberg",
+        "lat": 53.1,
+        "lon": 4.22,
+        "demand_teu": 2,
+        "arrival_time": "09:43",
+        "wait_min": 0,
+        "tw_close": "16:00",
+        "dist_from_prev_km": 11.5
+      }
+    ],
+    "n_stops": 3,
+    "total_teu": 4,
+    "total_km": 382.4,
+    "duration_h": 6.2,
+    "cost_usd": 956.0,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-013",
+    "truck_id": "TRK-NLRTM-10",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-013",
+        "city": "Bremen",
+        "lat": 53.0,
+        "lon": 4.5,
+        "demand_teu": 3,
+        "arrival_time": "07:49",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 149.1
+      }
+    ],
+    "n_stops": 1,
+    "total_teu": 3,
+    "total_km": 298.2,
+    "duration_h": 4.2,
+    "cost_usd": 650.08,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-014",
+    "truck_id": "TRK-NLRTM-11",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-014",
+        "city": "Berlin",
+        "lat": 53.25,
+        "lon": 4.89,
+        "demand_teu": 3,
+        "arrival_time": "08:21",
+        "wait_min": 0,
+        "tw_close": "20:00",
+        "dist_from_prev_km": 191.5
+      },
+      {
+        "location_id": "ILD-025",
+        "city": "Vienna",
+        "lat": 53.47,
+        "lon": 4.96,
+        "demand_teu": 1,
+        "arrival_time": "09:14",
+        "wait_min": 0,
+        "tw_close": "20:00",
+        "dist_from_prev_km": 31.1
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 444.9,
+    "duration_h": 6.5,
+    "cost_usd": 1134.49,
+    "feasible": true
+  },
+  {
+    "route_id": "RT-015",
+    "truck_id": "TRK-NLRTM-12",
+    "depot": "Rotterdam",
+    "stops": [
+      {
+        "location_id": "ILD-015",
+        "city": "Paris",
+        "lat": 52.5,
+        "lon": 3.68,
+        "demand_teu": 1,
+        "arrival_time": "07:03",
+        "wait_min": 0,
+        "tw_close": "14:00",
+        "dist_from_prev_km": 85.9
+      },
+      {
+        "location_id": "ILD-016",
+        "city": "Lyon",
+        "lat": 53.0,
+        "lon": 3.54,
+        "demand_teu": 3,
+        "arrival_time": "08:25",
+        "wait_min": 0,
+        "tw_close": "18:00",
+        "dist_from_prev_km": 70.5
+      }
+    ],
+    "n_stops": 2,
+    "total_teu": 4,
+    "total_km": 310.9,
+    "duration_h": 4.8,
+    "cost_usd": 771.03,
+    "feasible": true
+  }
+]

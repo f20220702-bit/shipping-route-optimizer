@@ -1,0 +1,165 @@
+[
+  {
+    "id": "AE1",
+    "name": "Asia-Europe 1 (Shogun)",
+    "corridor": "Asia-Europe",
+    "frequency_days": 7,
+    "vessel_class": "Triple-E",
+    "vessels_deployed": 12,
+    "port_rotation": [
+      "CNQIN",
+      "CNSHA",
+      "CNNGB",
+      "CNYTN",
+      "SGSIN",
+      "MYTPP",
+      "EGPSD",
+      "NLRTM",
+      "DEHAM",
+      "BEANR",
+      "GBFXT",
+      "EGPSD",
+      "SGSIN",
+      "CNNGB",
+      "CNSHA",
+      "CNQIN"
+    ],
+    "round_trip_days": 77
+  },
+  {
+    "id": "AE2",
+    "name": "Asia-Europe 2 (Swan)",
+    "corridor": "Asia-Europe",
+    "frequency_days": 7,
+    "vessel_class": "Triple-E",
+    "vessels_deployed": 11,
+    "port_rotation": [
+      "KRPUS",
+      "CNSHA",
+      "CNNGB",
+      "CNYTN",
+      "SGSIN",
+      "LKCMB",
+      "AEDXB",
+      "EGPSD",
+      "BEANR",
+      "NLRTM",
+      "DEHAM",
+      "GBFXT",
+      "EGPSD",
+      "AEDXB",
+      "SGSIN",
+      "CNNGB",
+      "KRPUS"
+    ],
+    "round_trip_days": 84
+  },
+  {
+    "id": "TP1",
+    "name": "Trans-Pacific 1 (Condor)",
+    "corridor": "Trans-Pacific",
+    "frequency_days": 7,
+    "vessel_class": "ULCV",
+    "vessels_deployed": 10,
+    "port_rotation": [
+      "CNSHA",
+      "CNNGB",
+      "CNYTN",
+      "KRPUS",
+      "USLAX",
+      "USLGB",
+      "KRPUS",
+      "CNSHA"
+    ],
+    "round_trip_days": 35
+  },
+  {
+    "id": "TP2",
+    "name": "Trans-Pacific 2 (Dragon)",
+    "corridor": "Trans-Pacific",
+    "frequency_days": 7,
+    "vessel_class": "ULCV",
+    "vessels_deployed": 9,
+    "port_rotation": [
+      "CNSHA",
+      "CNQIN",
+      "KRPUS",
+      "USNYC",
+      "CAHAL",
+      "KRPUS",
+      "CNSHA"
+    ],
+    "round_trip_days": 42
+  },
+  {
+    "id": "TA1",
+    "name": "Trans-Atlantic 1 (Griffin)",
+    "corridor": "Trans-Atlantic",
+    "frequency_days": 7,
+    "vessel_class": "Large",
+    "vessels_deployed": 8,
+    "port_rotation": [
+      "NLRTM",
+      "DEHAM",
+      "BEANR",
+      "GBFXT",
+      "USNYC",
+      "CAHAL",
+      "GBFXT",
+      "NLRTM"
+    ],
+    "round_trip_days": 28
+  },
+  {
+    "id": "ME1",
+    "name": "Middle East Express 1",
+    "corridor": "Asia-Middle East",
+    "frequency_days": 7,
+    "vessel_class": "Large",
+    "vessels_deployed": 6,
+    "port_rotation": [
+      "CNSHA",
+      "CNNGB",
+      "SGSIN",
+      "LKCMB",
+      "AEDXB",
+      "INJNK",
+      "AEDXB",
+      "SGSIN",
+      "CNSHA"
+    ],
+    "round_trip_days": 42
+  },
+  {
+    "id": "LAT1",
+    "name": "Latin America 1 (Condor)",
+    "corridor": "Europe-LatAm",
+    "frequency_days": 7,
+    "vessel_class": "Large",
+    "vessels_deployed": 7,
+    "port_rotation": [
+      "NLRTM",
+      "BEANR",
+      "ESBCN",
+      "BRSSZ",
+      "ZADUR",
+      "ESBCN",
+      "NLRTM"
+    ],
+    "round_trip_days": 49
+  },
+  {
+    "id": "OCE1",
+    "name": "Oceania 1",
+    "corridor": "Asia-Oceania",
+    "frequency_days": 14,
+    "vessel_class": "Feeder",
+    "vessels_deployed": 4,
+    "port_rotation": [
+      "SGSIN",
+      "AUBNE",
+      "SGSIN"
+    ],
+    "round_trip_days": 28
+  }
+]

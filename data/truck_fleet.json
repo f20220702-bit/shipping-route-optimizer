@@ -1,0 +1,98 @@
+[
+  {
+    "id": "TRK-NLRTM-01",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 77,
+    "cost_per_km": 2.58,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-02",
+    "depot": "NLRTM",
+    "capacity_teu": 4,
+    "speed_kmh": 79,
+    "cost_per_km": 2.4,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-03",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 77,
+    "cost_per_km": 2.23,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-04",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 85,
+    "cost_per_km": 2.52,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-05",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 81,
+    "cost_per_km": 2.34,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-06",
+    "depot": "NLRTM",
+    "capacity_teu": 4,
+    "speed_kmh": 84,
+    "cost_per_km": 2.17,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-07",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 82,
+    "cost_per_km": 2.2,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-08",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 75,
+    "cost_per_km": 2.45,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-09",
+    "depot": "NLRTM",
+    "capacity_teu": 4,
+    "speed_kmh": 74,
+    "cost_per_km": 2.5,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-10",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 90,
+    "cost_per_km": 2.18,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-11",
+    "depot": "NLRTM",
+    "capacity_teu": 2,
+    "speed_kmh": 87,
+    "cost_per_km": 2.55,
+    "max_drive_hours": 9
+  },
+  {
+    "id": "TRK-NLRTM-12",
+    "depot": "NLRTM",
+    "capacity_teu": 4,
+    "speed_kmh": 86,
+    "cost_per_km": 2.48,
+    "max_drive_hours": 9
+  }
+]

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShipRoute — Freight Optimisation Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #111827;
+    --border: #1f2937;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --text: #e5e7eb;
+    --muted: #6b7280;
+    --card-bg: #151d2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* ── Header ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px; border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--muted); }
+  .header-meta { font-size: 12px; color: var(--muted); text-align: right; }
+  .badge { display: inline-block; background: #1e3a5f; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 2px; padding: 12px 24px 0; background: var(--panel);
+    border-bottom: 1px solid var(--border); }
+  .tab { padding: 8px 18px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 13px;
+    font-weight: 500; color: var(--muted); border: 1px solid transparent; border-bottom: none;
+    transition: all 0.15s; user-select: none; }
+  .tab:hover { color: var(--text); background: var(--border); }
+  .tab.active { color: var(--accent); background: var(--bg); border-color: var(--border); }
+
+  /* ── Layout ── */
+  .page { display: none; padding: 20px 24px; }
+  .page.active { display: block; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+  .kpi-val { font-size: 24px; font-weight: 700; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .kpi-green { color: var(--accent2); }
+  .kpi-blue  { color: var(--accent); }
+  .kpi-amber { color: var(--accent3); }
+  .kpi-red   { color: var(--accent4); }
+
+  /* ── Chart grid ── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .chart-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; position: relative;
+  }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .chart-wrap { position: relative; height: 220px; }
+  .chart-wrap.tall { height: 280px; }
+
+  /* ── Map ── */
+  #map { height: 520px; border-radius: 10px; border: 1px solid var(--border); }
+  .map-controls {
+    display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .map-btn {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text); font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .map-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-line { width: 20px; height: 3px; border-radius: 2px; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 10px;
+    border-bottom: 1px solid var(--border); text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+  td { padding: 7px 10px; border-bottom: 1px solid #1a2332; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #1a2332; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600;
+  }
+  .pill-green  { background: #052e1c; color: #10b981; }
+  .pill-amber  { background: #2d1f02; color: #f59e0b; }
+  .pill-red    { background: #2d0a0a; color: #ef4444; }
+  .pill-blue   { background: #0c1f3d; color: #60a5fa; }
+  .pill-purple { background: #1e1040; color: #a78bfa; }
+
+  /* ── Misc ── */
+  .section-label { font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.6px; margin: 16px 0 10px; font-weight: 600; }
+  .info-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚓</div>
+    <div>
+      <div class="logo-text">ShipRoute</div>
+      <div class="logo-sub">Freight Route Optimisation Platform</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="badge">DEMO — Maersk-scale synthetic data</span><br>
+    <span style="margin-top:4px;display:block">Q1 2025 · 24 global ports · 60 vessels · 8 liner services</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('overview')">Overview</div>
+  <div class="tab" onclick="switchTab('network')">Vessel Network</div>
+  <div class="tab" onclick="switchTab('orders')">Cargo Orders</div>
+  <div class="tab" onclick="switchTab('inland')">Inland Distribution</div>
+</div>
+
+<!-- ══════════════════════════════ OVERVIEW ════════════════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Gross Revenue</div>
+      <div class="kpi-val kpi-blue">$20.1M</div>
+      <div class="kpi-sub">78 assigned orders</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gross Margin</div>
+      <div class="kpi-val kpi-green">$6.8M</div>
+      <div class="kpi-sub">34.0% margin</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Order Fill Rate</div>
+      <div class="kpi-val kpi-blue">65%</div>
+      <div class="kpi-sub">78 of 120 orders</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">On-Time Delivery</div>
+      <div class="kpi-val kpi-green">100%</div>
+      <div class="kpi-sub">All assigned shipments</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">TEU Shipped</div>
+      <div class="kpi-val kpi-blue">10,100</div>
+      <div class="kpi-sub">Avg 11.7 days transit</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Direct Routings</div>
+      <div class="kpi-val kpi-amber">90%</div>
+      <div class="kpi-sub">10% via transshipment</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Inland Road Cost</div>
+      <div class="kpi-val kpi-amber">$7,307</div>
+      <div class="kpi-sub">3,041 km · 24 stops</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Network Gaps</div>
+      <div class="kpi-val kpi-red">42</div>
+      <div class="kpi-sub">Orders without a viable route</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Revenue by Trade Corridor</div>
+      <div class="chart-wrap"><canvas id="corridorChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Container Type Mix (by Orders)</div>
+      <div class="chart-wrap"><canvas id="ctypeChart"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-title">Weekly TEU Flow (Departures)</div>
+      <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+      <div class="info-note">Each bar represents TEU booked for departure in that week of Q1 2025. Low utilisation reflects the constraint that 8 liner services cover only a subset of possible OD pairs in this demo dataset.</div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:20px">Service Utilisation (avg across 16 weeks)</div>
+  <div class="chart-card">
+    <div class="chart-wrap"><canvas id="utilChart"></canvas></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════ NETWORK ═════════════════════════════════ -->
+<div class="page" id="page-network">
+
+  <div class="map-controls">
+    <button class="map-btn active" onclick="setLayer('services')">Liner Services</button>
+    <button class="map-btn" onclick="setLayer('flows')">Cargo Flows</button>
+    <button class="map-btn" onclick="setLayer('both')">Both</button>
+    <span style="font-size:12px;color:var(--muted);margin-left:8px">Click a port marker for details</span>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-line" style="background:#3b82f6"></div> Asia-Europe</div>
+    <div class="legend-item"><div class="legend-line" style="background:#10b981"></div> Trans-Pacific</div>
+    <div class="legend-item"><div class="legend-line" style="background:#f59e0b"></div> Trans-Atlantic</div>
+    <div class="legend-item"><div class="legend-line" style="background:#a78bfa"></div> Middle East</div>
+    <div class="legend-item"><div class="legend-line" style="background:#ef4444"></div> Latin America</div>
+    <div class="legend-item"><div class="legend-line" style="background:#06b6d4"></div> Oceania</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Cargo flow arc</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div> Mega-hub port</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9ca3af"></div> Hub port</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ ORDERS ══════════════════════════════════ -->
+<div class="page" id="page-orders">
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-val kpi-blue">120</div>
+      <div class="kpi-sub">Q1 2025</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Assigned</div>
+      <div class="kpi-val kpi-green">78</div>
+      <div class="kpi-sub">65% fill rate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unassigned</div>
+      <div class="kpi-val kpi-red">42</div>
+      <div class="kpi-sub">No viable route in network</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Transit</div>
+      <div class="kpi-val kpi-amber">11.7d</div>
+      <div class="kpi-sub">All assigned orders</div>
+    </div>
+  </div>
+
+  <div class="section-label">Assigned Orders (first 30)</div>
+  <div class="chart-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th><th>Origin → Dest</th><th>TEU</th><th>Type</th>
+            <th>Service(s)</th><th>Routing</th><th>Departure</th><th>Transit</th>
+            <th>Revenue</th><th>Margin</th><th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="assignedTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:20px">Unassigned Orders (network gaps)</div>
+  <div class="chart-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Order</th><th>Origin</th><th>Destination</th><th>TEU</th><th>Priority</th><th>Reason</th></tr>
+        </thead>
+        <tbody id="unassignedTableBody"></tbody>
+      </table>
+    </div>
+    <div class="info-note" style="margin-top:12px">
+      ⚠ Network gaps arise where no liner service (direct or transshipment) connects the OD pair within the deadline.
+      In practice, Maersk resolves these via charter agreements, slot-swaps with alliance partners, or schedule changes.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ INLAND ══════════════════════════════════ -->
+<div class="page" id="page-inland">
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Truck Routes</div>
+      <div class="kpi-val kpi-blue">12</div>
+      <div class="kpi-sub">From Rotterdam port</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Stops Served</div>
+      <div class="kpi-val kpi-green">24</div>
+      <div class="kpi-sub">of 25 inland locations</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Distance</div>
+      <div class="kpi-val kpi-amber">3,041 km</div>
+      <div class="kpi-sub">Clarke-Wright optimised</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Road Cost</div>
+      <div class="kpi-val kpi-amber">$7,307</div>
+      <div class="kpi-sub">~$2.40/km avg</div>
+    </div>
+  </div>
+
+  <div id="inland-map" style="height:450px;border-radius:10px;border:1px solid var(--border);margin-bottom:16px"></div>
+
+  <div class="section-label">Route Breakdown</div>
+  <div class="chart-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Route</th><th>Truck</th><th>Stops</th><th>Cities</th><th>TEU</th><th>Distance</th><th>Cost</th></tr>
+        </thead>
+        <tbody id="truckTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="info-note" style="margin-top:12px">
+    Algorithm: Clarke-Wright Savings Heuristic with 2-opt improvement. Constraints: truck TEU capacity,
+    max drive hours (9h EU regulation), and customer time windows. Production systems would use Google OR-Tools
+    or a commercial VRP solver (e.g. VROOM, OptaPlanner) for tighter solutions.
+  </div>
+</div>
+
+<!-- ══ DATA ════════════════════════════════════════════════════════════════ -->
+<script>
+const PORTS    = {"CNSHA": {"name": "Shanghai", "lat": 31.22, "lon": 121.47, "type": "mega-hub"}, "CNNGB": {"name": "Ningbo", "lat": 29.86, "lon": 121.55, "type": "hub"}, "CNYTN": {"name": "Yantian (Shenzhen)", "lat": 22.57, "lon": 114.27, "type": "hub"}, "CNQIN": {"name": "Qingdao", "lat": 36.07, "lon": 120.38, "type": "hub"}, "KRPUS": {"name": "Busan", "lat": 35.1, "lon": 129.04, "type": "hub"}, "SGSIN": {"name": "Singapore", "lat": 1.29, "lon": 103.85, "type": "mega-hub"}, "MYTPP": {"name": "Tanjung Pelepas", "lat": 1.36, "lon": 103.55, "type": "hub"}, "LKCMB": {"name": "Colombo", "lat": 6.93, "lon": 79.85, "type": "hub"}, "INJNK": {"name": "Jawaharlal Nehru", "lat": 18.95, "lon": 72.95, "type": "regional"}, "JOAQB": {"name": "Aqaba", "lat": 29.52, "lon": 35.0, "type": "regional"}, "AEDXB": {"name": "Jebel Ali (Dubai)", "lat": 24.98, "lon": 55.07, "type": "hub"}, "EGPSD": {"name": "Port Said", "lat": 31.25, "lon": 32.28, "type": "hub"}, "NLRTM": {"name": "Rotterdam", "lat": 51.95, "lon": 4.14, "type": "mega-hub"}, "DEHAM": {"name": "Hamburg", "lat": 53.55, "lon": 9.99, "type": "hub"}, "BEANR": {"name": "Antwerp", "lat": 51.23, "lon": 4.4, "type": "hub"}, "GBFXT": {"name": "Felixstowe", "lat": 51.95, "lon": 1.35, "type": "hub"}, "ESBCN": {"name": "Barcelona", "lat": 41.35, "lon": 2.16, "type": "regional"}, "USLAX": {"name": "Los Angeles", "lat": 33.74, "lon": -118.27, "type": "mega-hub"}, "USLGB": {"name": "Long Beach", "lat": 33.75, "lon": -118.22, "type": "hub"}, "USNYC": {"name": "New York", "lat": 40.64, "lon": -74.04, "type": "hub"}, "CAHAL": {"name": "Halifax", "lat": 44.64, "lon": -63.58, "type": "regional"}, "ZADUR": {"name": "Durban", "lat": -29.87, "lon": 31.02, "type": "regional"}, "BRSSZ": {"name": "Santos", "lat": -23.95, "lon": -46.33, "type": "regional"}, "AUBNE": {"name": "Brisbane", "lat": -27.38, "lon": 153.18, "type": "regional"}};
+const FLOWS    = [{"o": "KRPUS", "d": "CNNGB", "teu": 540}, {"o": "LKCMB", "d": "EGPSD", "teu": 420}, {"o": "LKCMB", "d": "BEANR", "teu": 400}, {"o": "SGSIN", "d": "EGPSD", "teu": 340}, {"o": "CNNGB", "d": "CNSHA", "teu": 340}, {"o": "CNQIN", "d": "USNYC", "teu": 320}, {"o": "CNYTN", "d": "AEDXB", "teu": 320}, {"o": "CNSHA", "d": "SGSIN", "teu": 300}, {"o": "CNNGB", "d": "USLGB", "teu": 280}, {"o": "MYTPP", "d": "USNYC", "teu": 260}, {"o": "KRPUS", "d": "CNSHA", "teu": 260}, {"o": "CNSHA", "d": "EGPSD", "teu": 260}, {"o": "CNNGB", "d": "AEDXB", "teu": 240}, {"o": "CNQIN", "d": "USLAX", "teu": 240}, {"o": "CNSHA", "d": "LKCMB", "teu": 240}, {"o": "LKCMB", "d": "NLRTM", "teu": 240}, {"o": "CNNGB", "d": "USNYC", "teu": 220}, {"o": "CNNGB", "d": "MYTPP", "teu": 220}, {"o": "KRPUS", "d": "USLGB", "teu": 220}, {"o": "CNNGB", "d": "USLAX", "teu": 220}, {"o": "MYTPP", "d": "BEANR", "teu": 220}, {"o": "CNSHA", "d": "CNYTN", "teu": 200}, {"o": "MYTPP", "d": "DEHAM", "teu": 200}, {"o": "SGSIN", "d": "AEDXB", "teu": 200}, {"o": "CNYTN", "d": "DEHAM", "teu": 180}, {"o": "KRPUS", "d": "NLRTM", "teu": 160}, {"o": "CNYTN", "d": "LKCMB", "teu": 160}, {"o": "KRPUS", "d": "GBFXT", "teu": 160}, {"o": "CNQIN", "d": "CNSHA", "teu": 160}, {"o": "CNYTN", "d": "USNYC", "teu": 160}];
+const SVC_ARCS = [{"from": "CNQIN", "to": "CNSHA", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "CNSHA", "to": "CNNGB", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "CNNGB", "to": "CNYTN", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "CNYTN", "to": "SGSIN", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "SGSIN", "to": "MYTPP", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "MYTPP", "to": "EGPSD", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "EGPSD", "to": "NLRTM", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "NLRTM", "to": "DEHAM", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "DEHAM", "to": "BEANR", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "BEANR", "to": "GBFXT", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "GBFXT", "to": "EGPSD", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "EGPSD", "to": "SGSIN", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "SGSIN", "to": "CNNGB", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "CNNGB", "to": "CNSHA", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "CNSHA", "to": "CNQIN", "svc": "AE1", "corridor": "Asia-Europe"}, {"from": "KRPUS", "to": "CNSHA", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "CNSHA", "to": "CNNGB", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "CNNGB", "to": "CNYTN", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "CNYTN", "to": "SGSIN", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "SGSIN", "to": "LKCMB", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "LKCMB", "to": "AEDXB", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "AEDXB", "to": "EGPSD", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "EGPSD", "to": "BEANR", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "BEANR", "to": "NLRTM", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "NLRTM", "to": "DEHAM", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "DEHAM", "to": "GBFXT", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "GBFXT", "to": "EGPSD", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "EGPSD", "to": "AEDXB", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "AEDXB", "to": "SGSIN", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "SGSIN", "to": "CNNGB", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "CNNGB", "to": "KRPUS", "svc": "AE2", "corridor": "Asia-Europe"}, {"from": "CNSHA", "to": "CNNGB", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "CNNGB", "to": "CNYTN", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "CNYTN", "to": "KRPUS", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "KRPUS", "to": "USLAX", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "USLAX", "to": "USLGB", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "USLGB", "to": "KRPUS", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "KRPUS", "to": "CNSHA", "svc": "TP1", "corridor": "Trans-Pacific"}, {"from": "CNSHA", "to": "CNQIN", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "CNQIN", "to": "KRPUS", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "KRPUS", "to": "USNYC", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "USNYC", "to": "CAHAL", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "CAHAL", "to": "KRPUS", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "KRPUS", "to": "CNSHA", "svc": "TP2", "corridor": "Trans-Pacific"}, {"from": "NLRTM", "to": "DEHAM", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "DEHAM", "to": "BEANR", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "BEANR", "to": "GBFXT", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "GBFXT", "to": "USNYC", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "USNYC", "to": "CAHAL", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "CAHAL", "to": "GBFXT", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "GBFXT", "to": "NLRTM", "svc": "TA1", "corridor": "Trans-Atlantic"}, {"from": "CNSHA", "to": "CNNGB", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "CNNGB", "to": "SGSIN", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "SGSIN", "to": "LKCMB", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "LKCMB", "to": "AEDXB", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "AEDXB", "to": "INJNK", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "INJNK", "to": "AEDXB", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "AEDXB", "to": "SGSIN", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "SGSIN", "to": "CNSHA", "svc": "ME1", "corridor": "Asia-Middle East"}, {"from": "NLRTM", "to": "BEANR", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "BEANR", "to": "ESBCN", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "ESBCN", "to": "BRSSZ", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "BRSSZ", "to": "ZADUR", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "ZADUR", "to": "ESBCN", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "ESBCN", "to": "NLRTM", "svc": "LAT1", "corridor": "Europe-LatAm"}, {"from": "SGSIN", "to": "AUBNE", "svc": "OCE1", "corridor": "Asia-Oceania"}, {"from": "AUBNE", "to": "SGSIN", "svc": "OCE1", "corridor": "Asia-Oceania"}];
+const UTIL     = [{"id": "AE2", "name": "Asia-Europe 2 (Swan)", "corridor": "Asia-Europe", "util_pct": 1.1, "cap_teu": 23756}, {"id": "AE1", "name": "Asia-Europe 1 (Shogun)", "corridor": "Asia-Europe", "util_pct": 0.7, "cap_teu": 23756}, {"id": "TP1", "name": "Trans-Pacific 1 (Condor)", "corridor": "Trans-Pacific", "util_pct": 0.7, "cap_teu": 18270}, {"id": "TP2", "name": "Trans-Pacific 2 (Dragon)", "corridor": "Trans-Pacific", "util_pct": 0.5, "cap_teu": 18270}, {"id": "ME1", "name": "Middle East Express 1", "corridor": "Asia-Middle East", "util_pct": 0.4, "cap_teu": 13092}, {"id": "TA1", "name": "Trans-Atlantic 1 (Griffin)", "corridor": "Trans-Atlantic", "util_pct": 0.2, "cap_teu": 13092}, {"id": "LAT1", "name": "Latin America 1 (Condor)", "corridor": "Europe-LatAm", "util_pct": 0.0, "cap_teu": 13092}, {"id": "OCE1", "name": "Oceania 1", "corridor": "Asia-Oceania", "util_pct": 0.0, "cap_teu": 4200}];
+const CTYPE    = [{"type": "OOG", "orders": 6, "teu": 400}, {"type": "Reefer", "orders": 8, "teu": 980}, {"type": "Dry", "orders": 56, "teu": 7820}, {"type": "Dangerous", "orders": 8, "teu": 900}];
+const WEEKLY   = [{"week": 1, "teu": 1680}, {"week": 2, "teu": 940}, {"week": 3, "teu": 1160}, {"week": 4, "teu": 1180}, {"week": 5, "teu": 720}, {"week": 6, "teu": 1080}, {"week": 7, "teu": 1380}, {"week": 8, "teu": 1440}, {"week": 9, "teu": 520}, {"week": 10, "teu": 0}, {"week": 11, "teu": 0}, {"week": 12, "teu": 0}, {"week": 13, "teu": 0}, {"week": 14, "teu": 0}, {"week": 15, "teu": 0}, {"week": 16, "teu": 0}];
+const CORRIDOR = [{"corridor": "Asia-Europe", "revenue": 11888565, "teu": 6280}, {"corridor": "Trans-Pacific", "revenue": 6562188, "teu": 2740}, {"corridor": "Asia-Middle East", "revenue": 1182524, "teu": 900}, {"corridor": "Europe-LatAm", "revenue": 239087, "teu": 100}, {"corridor": "Trans-Atlantic", "revenue": 217337, "teu": 80}];
+const TRUCK_ROUTES = [{"id": "RT-001", "truck": "TRK-NLRTM-01", "stops": [{"city": "Amsterdam", "lat": 52.53, "lon": 5.11, "teu": 3, "arr": "07:25"}, {"city": "Eindhoven", "lat": 52.4, "lon": 4.85, "teu": 1, "arr": "08:16"}], "km": 230.9, "cost": 595.72}, {"id": "RT-002", "truck": "TRK-NLRTM-02", "stops": [{"city": "Utrecht", "lat": 52.4, "lon": 5.01, "teu": 3, "arr": "07:11"}, {"city": "Ghent", "lat": 52.17, "lon": 4.41, "teu": 1, "arr": "08:25"}], "km": 195.5, "cost": 469.2}, {"id": "RT-004", "truck": "TRK-NLRTM-03", "stops": [{"city": "Antwerp", "lat": 52.21, "lon": 4.39, "teu": 3, "arr": "06:30"}], "km": 84.0, "cost": 187.32}, {"id": "RT-005", "truck": "TRK-NLRTM-04", "stops": [{"city": "Brussels", "lat": 52.12, "lon": 4.34, "teu": 2, "arr": "06:21"}, {"city": "Lille", "lat": 52.27, "lon": 4.14, "teu": 2, "arr": "07:11"}], "km": 100.6, "cost": 253.51}, {"id": "RT-006", "truck": "TRK-NLRTM-05", "stops": [{"city": "Essen", "lat": 52.6, "lon": 4.62, "teu": 1, "arr": "07:13"}, {"city": "Cologne", "lat": 52.7, "lon": 4.69, "teu": 2, "arr": "07:54"}, {"city": "D\u00fcsseldorf", "lat": 52.62, "lon": 4.65, "teu": 1, "arr": "08:32"}], "km": 228.5, "cost": 534.69}, {"id": "RT-008", "truck": "TRK-NLRTM-06", "stops": [{"city": "Li\u00e8ge", "lat": 52.41, "lon": 4.44, "teu": 1, "arr": "06:50"}, {"city": "Dortmund", "lat": 52.64, "lon": 4.58, "teu": 2, "arr": "07:45"}, {"city": "Aachen", "lat": 52.51, "lon": 4.53, "teu": 1, "arr": "08:29"}], "km": 206.2, "cost": 447.45}, {"id": "RT-009", "truck": "TRK-NLRTM-07", "stops": [{"city": "Frankfurt", "lat": 52.83, "lon": 4.44, "teu": 3, "arr": "07:32"}], "km": 249.8, "cost": 549.56}, {"id": "RT-010", "truck": "TRK-NLRTM-08", "stops": [{"city": "Stuttgart", "lat": 52.97, "lon": 4.28, "teu": 2, "arr": "07:44"}, {"city": "Hannover", "lat": 52.9, "lon": 4.61, "teu": 2, "arr": "08:36"}], "km": 309.5, "cost": 758.28}, {"id": "RT-011", "truck": "TRK-NLRTM-09", "stops": [{"city": "Munich", "lat": 53.27, "lon": 3.87, "teu": 1, "arr": "08:16"}, {"city": "Zurich", "lat": 53.15, "lon": 4.11, "teu": 1, "arr": "09:05"}, {"city": "Nuremberg", "lat": 53.1, "lon": 4.22, "teu": 2, "arr": "09:43"}], "km": 382.4, "cost": 956.0}, {"id": "RT-013", "truck": "TRK-NLRTM-10", "stops": [{"city": "Bremen", "lat": 53.0, "lon": 4.5, "teu": 3, "arr": "07:49"}], "km": 298.2, "cost": 650.08}, {"id": "RT-014", "truck": "TRK-NLRTM-11", "stops": [{"city": "Berlin", "lat": 53.25, "lon": 4.89, "teu": 3, "arr": "08:21"}, {"city": "Vienna", "lat": 53.47, "lon": 4.96, "teu": 1, "arr": "09:14"}], "km": 444.9, "cost": 1134.49}, {"id": "RT-015", "truck": "TRK-NLRTM-12", "stops": [{"city": "Paris", "lat": 52.5, "lon": 3.68, "teu": 1, "arr": "07:03"}, {"city": "Lyon", "lat": 53.0, "lon": 3.54, "teu": 3, "arr": "08:25"}], "km": 310.9, "cost": 771.03}];
+const INLAND_LOC   = [{"id": "ILD-001", "city": "Amsterdam", "lat": 52.53, "lon": 5.11, "type": "Rail Depot", "distance_from_port_km": 92, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-002", "city": "Utrecht", "lat": 52.4, "lon": 5.01, "type": "Industrial Park", "distance_from_port_km": 77, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-003", "city": "Eindhoven", "lat": 52.4, "lon": 4.85, "type": "Distribution Centre", "distance_from_port_km": 69, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "20:00"}, {"id": "ILD-004", "city": "Antwerp", "lat": 52.21, "lon": 4.39, "type": "Cold Store", "distance_from_port_km": 33, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-005", "city": "Brussels", "lat": 52.12, "lon": 4.34, "type": "Rail Depot", "distance_from_port_km": 23, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-006", "city": "Cologne", "lat": 52.7, "lon": 4.69, "type": "Cold Store", "distance_from_port_km": 91, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-007", "city": "D\u00fcsseldorf", "lat": 52.62, "lon": 4.65, "type": "Industrial Park", "distance_from_port_km": 82, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-008", "city": "Dortmund", "lat": 52.64, "lon": 4.58, "type": "Distribution Centre", "distance_from_port_km": 82, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-009", "city": "Frankfurt", "lat": 52.83, "lon": 4.44, "type": "Industrial Park", "distance_from_port_km": 99, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "20:00"}, {"id": "ILD-010", "city": "Stuttgart", "lat": 52.97, "lon": 4.28, "type": "Rail Depot", "distance_from_port_km": 113, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-011", "city": "Munich", "lat": 53.27, "lon": 3.87, "type": "Rail Depot", "distance_from_port_km": 147, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-012", "city": "Hannover", "lat": 52.9, "lon": 4.61, "type": "Rail Depot", "distance_from_port_km": 110, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "20:00"}, {"id": "ILD-013", "city": "Bremen", "lat": 53.0, "lon": 4.5, "type": "Factory", "distance_from_port_km": 119, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-014", "city": "Berlin", "lat": 53.25, "lon": 4.89, "type": "Rail Depot", "distance_from_port_km": 153, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "20:00"}, {"id": "ILD-015", "city": "Paris", "lat": 52.5, "lon": 3.68, "type": "Rail Depot", "distance_from_port_km": 68, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-016", "city": "Lyon", "lat": 53.0, "lon": 3.54, "type": "Cold Store", "distance_from_port_km": 123, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-017", "city": "Lille", "lat": 52.27, "lon": 4.14, "type": "Distribution Centre", "distance_from_port_km": 35, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-018", "city": "Ghent", "lat": 52.17, "lon": 4.41, "type": "Factory", "distance_from_port_km": 30, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "18:00"}, {"id": "ILD-019", "city": "Li\u00e8ge", "lat": 52.41, "lon": 4.44, "type": "Cold Store", "distance_from_port_km": 55, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-020", "city": "Aachen", "lat": 52.51, "lon": 4.53, "type": "Factory", "distance_from_port_km": 67, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-021", "city": "Essen", "lat": 52.6, "lon": 4.62, "type": "Rail Depot", "distance_from_port_km": 79, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "14:00"}, {"id": "ILD-022", "city": "Leipzig", "lat": 53.03, "lon": 4.72, "type": "Rail Depot", "distance_from_port_km": 126, "demand_teu": 3, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-023", "city": "Nuremberg", "lat": 53.1, "lon": 4.22, "type": "Industrial Park", "distance_from_port_km": 127, "demand_teu": 2, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-024", "city": "Zurich", "lat": 53.15, "lon": 4.11, "type": "Factory", "distance_from_port_km": 133, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "16:00"}, {"id": "ILD-025", "city": "Vienna", "lat": 53.47, "lon": 4.96, "type": "Cold Store", "distance_from_port_km": 177, "demand_teu": 1, "time_window_open": "06:00", "time_window_close": "20:00"}];
+const DEPOT = {lat: 51.95, lon: 4.14, name: "Rotterdam"};
+const UNASSIGNED = [{"order_id": "ORD-0008", "origin": "LKCMB", "destination": "USLGB", "teu": 80, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0081", "origin": "SGSIN", "destination": "CNNGB", "teu": 120, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0082", "origin": "MYTPP", "destination": "AEDXB", "teu": 200, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0022", "origin": "SGSIN", "destination": "KRPUS", "teu": 100, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0114", "origin": "MYTPP", "destination": "CNSHA", "teu": 60, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0015", "origin": "CNSHA", "destination": "DEHAM", "teu": 200, "priority": "high", "reason": "capacity_or_deadline"}, {"order_id": "ORD-0087", "origin": "LKCMB", "destination": "CNNGB", "teu": 240, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0064", "origin": "MYTPP", "destination": "USLAX", "teu": 80, "priority": "high", "reason": "no_feasible_route"}, {"order_id": "ORD-0004", "origin": "KRPUS", "destination": "DEHAM", "teu": 140, "priority": "medium", "reason": "capacity_or_deadline"}, {"order_id": "ORD-0108", "origin": "MYTPP", "destination": "CNYTN", "teu": 220, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0085", "origin": "BEANR", "destination": "AEDXB", "teu": 220, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0006", "origin": "EGPSD", "destination": "LKCMB", "teu": 200, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0034", "origin": "SGSIN", "destination": "CNYTN", "teu": 80, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0101", "origin": "CNYTN", "destination": "CNQIN", "teu": 60, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0010", "origin": "USLGB", "destination": "LKCMB", "teu": 140, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0120", "origin": "LKCMB", "destination": "CNNGB", "teu": 200, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0003", "origin": "CNNGB", "destination": "GBFXT", "teu": 160, "priority": "medium", "reason": "capacity_or_deadline"}, {"order_id": "ORD-0065", "origin": "EGPSD", "destination": "USLGB", "teu": 240, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0110", "origin": "LKCMB", "destination": "USLAX", "teu": 180, "priority": "medium", "reason": "no_feasible_route"}, {"order_id": "ORD-0109", "origin": "SGSIN", "destination": "CNYTN", "teu": 60, "priority": "medium", "reason": "no_feasible_route"}];
+const ASSIGNMENTS = [{"order_id": "ORD-0045", "origin": "CNSHA", "destination": "CNYTN", "teu": 120, "container_type": "OOG", "commodity": "Textiles & Apparel", "priority": "high", "routing_type": "direct", "services_used": ["TP1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 3.1, "arrival_date": "2025-03-04", "deadline": "2025-03-18", "on_time": true, "revenue_usd": 331687, "cost_usd": 117871, "margin_usd": 213816}, {"order_id": "ORD-0055", "origin": "NLRTM", "destination": "BEANR", "teu": 100, "container_type": "Reefer", "commodity": "Pharmaceuticals", "priority": "high", "routing_type": "direct", "services_used": ["LAT1"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 1.6, "arrival_date": "2025-03-09", "deadline": "2025-03-30", "on_time": true, "revenue_usd": 239087, "cost_usd": 110947, "margin_usd": 128140}, {"order_id": "ORD-0099", "origin": "CNNGB", "destination": "USNYC", "teu": 120, "container_type": "Dry", "commodity": "Raw Materials", "priority": "high", "routing_type": "transship", "services_used": ["TP1", "TP2"], "hub": "KRPUS", "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 19.9, "arrival_date": "2025-03-20", "deadline": "2025-04-08", "on_time": true, "revenue_usd": 294656, "cost_usd": 226341, "margin_usd": 68315}, {"order_id": "ORD-0024", "origin": "CNNGB", "destination": "BEANR", "teu": 80, "container_type": "Dry", "commodity": "Plastics", "priority": "high", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 4, "departure_date": "2025-03-22", "transit_days": 20.9, "arrival_date": "2025-04-11", "deadline": "2025-04-20", "on_time": true, "revenue_usd": 175607, "cost_usd": 105640, "margin_usd": 69967}, {"order_id": "ORD-0005", "origin": "KRPUS", "destination": "LKCMB", "teu": 60, "container_type": "Dry", "commodity": "Consumer Goods", "priority": "high", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 7, "departure_date": "2025-04-12", "transit_days": 12.8, "arrival_date": "2025-04-24", "deadline": "2025-05-01", "on_time": true, "revenue_usd": 75057, "cost_usd": 79230, "margin_usd": -4173}, {"order_id": "ORD-0093", "origin": "LKCMB", "destination": "BEANR", "teu": 240, "container_type": "Dry", "commodity": "Plastics", "priority": "high", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 5, "departure_date": "2025-03-29", "transit_days": 11.6, "arrival_date": "2025-04-09", "deadline": "2025-05-01", "on_time": true, "revenue_usd": 424968, "cost_usd": 316922, "margin_usd": 108046}, {"order_id": "ORD-0118", "origin": "NLRTM", "destination": "DEHAM", "teu": 40, "container_type": "Dry", "commodity": "Raw Materials", "priority": "high", "routing_type": "direct", "services_used": ["AE1"], "hub": null, "departure_week": 6, "departure_date": "2025-04-05", "transit_days": 1.9, "arrival_date": "2025-04-06", "deadline": "2025-05-01", "on_time": true, "revenue_usd": 42067, "cost_usd": 50751, "margin_usd": -8684}, {"order_id": "ORD-0077", "origin": "KRPUS", "destination": "USNYC", "teu": 60, "container_type": "OOG", "commodity": "Consumer Goods", "priority": "high", "routing_type": "direct", "services_used": ["TP2"], "hub": null, "departure_week": 6, "departure_date": "2025-04-05", "transit_days": 12.1, "arrival_date": "2025-04-17", "deadline": "2025-05-04", "on_time": true, "revenue_usd": 419817, "cost_usd": 61600, "margin_usd": 358217}, {"order_id": "ORD-0084", "origin": "MYTPP", "destination": "USNYC", "teu": 140, "container_type": "Dry", "commodity": "Chemicals", "priority": "high", "routing_type": "transship", "services_used": ["AE1", "TA1"], "hub": "NLRTM", "departure_week": 6, "departure_date": "2025-04-05", "transit_days": 29.7, "arrival_date": "2025-05-04", "deadline": "2025-05-07", "on_time": true, "revenue_usd": 520554, "cost_usd": 302188, "margin_usd": 218366}, {"order_id": "ORD-0026", "origin": "LKCMB", "destination": "EGPSD", "teu": 240, "container_type": "Dry", "commodity": "Textiles & Apparel", "priority": "high", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 8, "departure_date": "2025-04-19", "transit_days": 7.0, "arrival_date": "2025-04-26", "deadline": "2025-05-08", "on_time": true, "revenue_usd": 313056, "cost_usd": 316922, "margin_usd": -3866}, {"order_id": "ORD-0029", "origin": "KRPUS", "destination": "CNNGB", "teu": 140, "container_type": "Dry", "commodity": "Industrial Equipment", "priority": "high", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 8, "departure_date": "2025-04-19", "transit_days": 3.5, "arrival_date": "2025-04-22", "deadline": "2025-05-12", "on_time": true, "revenue_usd": 129094, "cost_usd": 184871, "margin_usd": -55777}, {"order_id": "ORD-0035", "origin": "CNNGB", "destination": "USLGB", "teu": 220, "container_type": "Dry", "commodity": "Textiles & Apparel", "priority": "high", "routing_type": "direct", "services_used": ["TP1"], "hub": null, "departure_week": 7, "departure_date": "2025-04-12", "transit_days": 17.5, "arrival_date": "2025-04-29", "deadline": "2025-05-13", "on_time": true, "revenue_usd": 473110, "cost_usd": 216098, "margin_usd": 257012}, {"order_id": "ORD-0098", "origin": "CNSHA", "destination": "SGSIN", "teu": 80, "container_type": "Dry", "commodity": "Automotive Parts", "priority": "medium", "routing_type": "direct", "services_used": ["ME1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 5.8, "arrival_date": "2025-03-06", "deadline": "2025-03-19", "on_time": true, "revenue_usd": 68842, "cost_usd": 85125, "margin_usd": -16283}, {"order_id": "ORD-0072", "origin": "CNNGB", "destination": "AEDXB", "teu": 40, "container_type": "OOG", "commodity": "Plastics", "priority": "medium", "routing_type": "direct", "services_used": ["ME1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 12.5, "arrival_date": "2025-03-13", "deadline": "2025-03-24", "on_time": true, "revenue_usd": 141291, "cost_usd": 42562, "margin_usd": 98729}, {"order_id": "ORD-0057", "origin": "KRPUS", "destination": "CNSHA", "teu": 60, "container_type": "Reefer", "commodity": "Automotive Parts", "priority": "medium", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 2.3, "arrival_date": "2025-03-03", "deadline": "2025-03-25", "on_time": true, "revenue_usd": 142249, "cost_usd": 79230, "margin_usd": 63019}, {"order_id": "ORD-0011", "origin": "CNQIN", "destination": "CNNGB", "teu": 120, "container_type": "Dry", "commodity": "Industrial Equipment", "priority": "medium", "routing_type": "direct", "services_used": ["AE1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 3.2, "arrival_date": "2025-03-04", "deadline": "2025-03-26", "on_time": true, "revenue_usd": 100076, "cost_usd": 152255, "margin_usd": -52179}, {"order_id": "ORD-0062", "origin": "CNNGB", "destination": "MYTPP", "teu": 180, "container_type": "Dry", "commodity": "Raw Materials", "priority": "medium", "routing_type": "direct", "services_used": ["AE1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 6.5, "arrival_date": "2025-03-07", "deadline": "2025-03-26", "on_time": true, "revenue_usd": 166892, "cost_usd": 228383, "margin_usd": -61491}, {"order_id": "ORD-0036", "origin": "CNQIN", "destination": "USLAX", "teu": 240, "container_type": "Dry", "commodity": "Machinery", "priority": "medium", "routing_type": "transship", "services_used": ["TP2", "TP1"], "hub": "KRPUS", "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 15.4, "arrival_date": "2025-03-16", "deadline": "2025-03-27", "on_time": true, "revenue_usd": 576384, "cost_usd": 452683, "margin_usd": 123701}, {"order_id": "ORD-0039", "origin": "LKCMB", "destination": "EGPSD", "teu": 180, "container_type": "Dry", "commodity": "Automotive Parts", "priority": "medium", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 7.0, "arrival_date": "2025-03-15", "deadline": "2025-03-29", "on_time": true, "revenue_usd": 197368, "cost_usd": 237691, "margin_usd": -40323}, {"order_id": "ORD-0078", "origin": "CNSHA", "destination": "SGSIN", "teu": 220, "container_type": "Dry", "commodity": "Chemicals", "priority": "medium", "routing_type": "direct", "services_used": ["ME1"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 5.8, "arrival_date": "2025-03-06", "deadline": "2025-04-01", "on_time": true, "revenue_usd": 230196, "cost_usd": 234095, "margin_usd": -3899}, {"order_id": "ORD-0073", "origin": "GBFXT", "destination": "USNYC", "teu": 80, "container_type": "OOG", "commodity": "Raw Materials", "priority": "medium", "routing_type": "direct", "services_used": ["TA1"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 7.5, "arrival_date": "2025-03-15", "deadline": "2025-04-03", "on_time": true, "revenue_usd": 217337, "cost_usd": 76639, "margin_usd": 140698}, {"order_id": "ORD-0111", "origin": "KRPUS", "destination": "CNNGB", "teu": 200, "container_type": "Dry", "commodity": "Automotive Parts", "priority": "medium", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 3.5, "arrival_date": "2025-03-11", "deadline": "2025-04-04", "on_time": true, "revenue_usd": 221063, "cost_usd": 264101, "margin_usd": -43038}, {"order_id": "ORD-0009", "origin": "CNQIN", "destination": "CNYTN", "teu": 120, "container_type": "Dangerous", "commodity": "Textiles & Apparel", "priority": "medium", "routing_type": "direct", "services_used": ["AE1"], "hub": null, "departure_week": 3, "departure_date": "2025-03-15", "transit_days": 5.2, "arrival_date": "2025-03-20", "deadline": "2025-04-05", "on_time": true, "revenue_usd": 214577, "cost_usd": 152255, "margin_usd": 62322}, {"order_id": "ORD-0119", "origin": "KRPUS", "destination": "USLGB", "teu": 20, "container_type": "Dry", "commodity": "Machinery", "priority": "medium", "routing_type": "direct", "services_used": ["TP1"], "hub": null, "departure_week": 3, "departure_date": "2025-03-15", "transit_days": 12.7, "arrival_date": "2025-03-27", "deadline": "2025-04-05", "on_time": true, "revenue_usd": 41551, "cost_usd": 19645, "margin_usd": 21906}, {"order_id": "ORD-0063", "origin": "KRPUS", "destination": "NLRTM", "teu": 160, "container_type": "Reefer", "commodity": "Paper & Pulp", "priority": "medium", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 26.0, "arrival_date": "2025-04-03", "deadline": "2025-04-07", "on_time": true, "revenue_usd": 757272, "cost_usd": 211281, "margin_usd": 545991}, {"order_id": "ORD-0095", "origin": "SGSIN", "destination": "BEANR", "teu": 100, "container_type": "Dry", "commodity": "Textiles & Apparel", "priority": "medium", "routing_type": "direct", "services_used": ["AE2"], "hub": null, "departure_week": 1, "departure_date": "2025-03-01", "transit_days": 15.3, "arrival_date": "2025-03-16", "deadline": "2025-04-07", "on_time": true, "revenue_usd": 181855, "cost_usd": 132050, "margin_usd": 49805}, {"order_id": "ORD-0017", "origin": "SGSIN", "destination": "EGPSD", "teu": 240, "container_type": "Dry", "commodity": "Paper & Pulp", "priority": "medium", "routing_type": "direct", "services_used": ["AE1"], "hub": null, "departure_week": 3, "departure_date": "2025-03-15", "transit_days": 9.3, "arrival_date": "2025-03-24", "deadline": "2025-04-12", "on_time": true, "revenue_usd": 344644, "cost_usd": 304511, "margin_usd": 40133}, {"order_id": "ORD-0054", "origin": "CNSHA", "destination": "CNQIN", "teu": 140, "container_type": "Dry", "commodity": "Industrial Equipment", "priority": "medium", "routing_type": "direct", "services_used": ["TP2"], "hub": null, "departure_week": 3, "departure_date": "2025-03-15", "transit_days": 1.5, "arrival_date": "2025-03-16", "deadline": "2025-04-12", "on_time": true, "revenue_usd": 130952, "cost_usd": 143734, "margin_usd": -12782}, {"order_id": "ORD-0089", "origin": "CNNGB", "destination": "USLGB", "teu": 60, "container_type": "OOG", "commodity": "Industrial Equipment", "priority": "medium", "routing_type": "direct", "services_used": ["TP1"], "hub": null, "departure_week": 2, "departure_date": "2025-03-08", "transit_days": 17.5, "arrival_date": "2025-03-25", "deadline": "2025-04-12", "on_time": true, "revenue_usd": 406199, "cost_usd": 58935, "margin_usd": 347264}, {"order_id": "ORD-0105", "origin": "CNNGB", "destination": "USLAX", "teu": 220, "container_type": "Dry", "commodity": "Raw Materials", "priority": "medium", "routing_type": "direct", "services_used": ["TP1"], "hub": null, "departure_week": 4, "departure_date": "2025-03-22", "transit_days": 15.5, "arrival_date": "2025-04-06", "deadline": "2025-04-14", "on_time": true, "revenue_usd": 558582, "cost_usd": 216098, "margin_usd": 342484}];
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'network' && !window._mapInited)   initMap();
+  if (name === 'inland'  && !window._inlandInited) initInlandMap();
+}
+
+// ── Chart defaults ────────────────────────────────────────────────────────────
+Chart.defaults.color = '#6b7280';
+Chart.defaults.borderColor = '#1f2937';
+
+// ── Corridor chart ────────────────────────────────────────────────────────────
+new Chart(document.getElementById('corridorChart'), {
+  type: 'bar',
+  data: {
+    labels: CORRIDOR.map(c => c.corridor.replace('Asia-Europe','A-E').replace('Trans-Pacific','T-P').replace('Trans-Atlantic','T-A').replace('Asia-Middle East','A-ME').replace('Europe-LatAm','EU-LA').replace('Asia-Oceania','A-OC')),
+    datasets: [{
+      label: 'Revenue USD',
+      data: CORRIDOR.map(c => c.revenue),
+      backgroundColor: ['#3b82f6','#10b981','#f59e0b','#a78bfa','#ef4444','#06b6d4'],
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => '$'+Math.round(v/1e6*10)/10+'M' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Container type doughnut ────────────────────────────────────────────────────
+new Chart(document.getElementById('ctypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: CTYPE.map(c => c.type),
+    datasets: [{
+      data: CTYPE.map(c => c.orders),
+      backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: { legend: { position: 'right' } }
+  }
+});
+
+// ── Weekly TEU line chart ─────────────────────────────────────────────────────
+new Chart(document.getElementById('weeklyChart'), {
+  type: 'bar',
+  data: {
+    labels: WEEKLY.map(w => 'W'+w.week),
+    datasets: [{
+      label: 'TEU',
+      data: WEEKLY.map(w => w.teu),
+      backgroundColor: 'rgba(59,130,246,0.5)',
+      borderColor: '#3b82f6',
+      borderWidth: 1,
+      borderRadius: 3,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { display: false } } }
+  }
+});
+
+// ── Service utilisation bar ───────────────────────────────────────────────────
+new Chart(document.getElementById('utilChart'), {
+  type: 'bar',
+  data: {
+    labels: UTIL.map(u => u.id + ' – ' + u.name.split(' (')[0]),
+    datasets: [{
+      label: 'Utilisation %',
+      data: UTIL.map(u => u.util_pct),
+      backgroundColor: UTIL.map(u => u.util_pct > 70 ? '#10b981' : u.util_pct > 40 ? '#f59e0b' : '#3b82f6'),
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { max: 100, ticks: { callback: v => v+'%' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Assigned orders table ─────────────────────────────────────────────────────
+const assignedTbody = document.getElementById('assignedTableBody');
+ASSIGNMENTS.forEach(a => {
+  const marginPct = Math.round(a.margin_usd / a.revenue_usd * 100);
+  const routingPill = a.routing_type === 'direct'
+    ? '<span class="pill pill-green">Direct</span>'
+    : '<span class="pill pill-amber">Transship</span>';
+  const prioMap = { high: 'pill-red', medium: 'pill-amber', low: 'pill-blue' };
+  const typeMap = { Dry: 'pill-blue', Reefer: 'pill-green', Dangerous: 'pill-red', OOG: 'pill-amber' };
+  assignedTbody.innerHTML += `<tr>
+    <td style="font-family:monospace">${a.order_id}</td>
+    <td>${a.origin} → ${a.destination}</td>
+    <td>${a.teu}</td>
+    <td><span class="pill ${typeMap[a.container_type]}">${a.container_type}</span></td>
+    <td style="font-size:11px">${a.services_used.join(', ')}</td>
+    <td>${routingPill}</td>
+    <td style="font-size:11px">${a.departure_date}</td>
+    <td>${a.transit_days}d</td>
+    <td>${(a.revenue_usd/1000).toFixed(0)}k</td>
+    <td style="color:${marginPct>=0?'#10b981':'#ef4444'}">${marginPct}%</td>
+    <td><span class="pill ${prioMap[a.priority]}">${a.priority}</span></td>
+  </tr>`;
+});
+
+// ── Unassigned table ──────────────────────────────────────────────────────────
+const unassignedTbody = document.getElementById('unassignedTableBody');
+UNASSIGNED.forEach(u => {
+  const reasonPill = u.reason === 'no_feasible_route'
+    ? '<span class="pill pill-red">No route</span>'
+    : '<span class="pill pill-amber">Capacity/deadline</span>';
+  const prioMap = { high: 'pill-red', medium: 'pill-amber', low: 'pill-blue' };
+  unassignedTbody.innerHTML += `<tr>
+    <td style="font-family:monospace">${u.order_id}</td>
+    <td>${u.origin}</td>
+    <td>${u.destination}</td>
+    <td>${u.teu}</td>
+    <td><span class="pill ${prioMap[u.priority]}">${u.priority}</span></td>
+    <td>${reasonPill}</td>
+  </tr>`;
+});
+
+// ── Truck routes table ────────────────────────────────────────────────────────
+const truckTbody = document.getElementById('truckTableBody');
+TRUCK_ROUTES.forEach((r, i) => {
+  const colors = ['#3b82f6','#10b981','#f59e0b','#a78bfa','#ef4444','#06b6d4',
+                  '#fb923c','#34d399','#818cf8','#f472b6','#facc15','#2dd4bf'];
+  const col = colors[i % colors.length];
+  const cities = r.stops.map(s => s.city).join(' → ');
+  const totalTeu = r.stops.reduce((s,x)=>s+x.teu,0);
+  truckTbody.innerHTML += `<tr>
+    <td><span style="display:inline-block;width:12px;height:12px;background:${col};border-radius:3px;margin-right:6px;vertical-align:middle"></span>${r.id}</td>
+    <td style="font-size:11px">${r.truck}</td>
+    <td>${r.stops.length}</td>
+    <td style="font-size:11px">${cities}</td>
+    <td>${totalTeu} TEU</td>
+    <td>${r.km.toFixed(0)} km</td>
+    <td>$${r.cost.toFixed(0)}</td>
+  </tr>`;
+});
+
+// ── Vessel network map ────────────────────────────────────────────────────────
+let _map, _flowLayer, _svcLayer;
+window._mapInited = false;
+
+const CORRIDOR_COLORS = {
+  'Asia-Europe': '#3b82f6', 'Trans-Pacific': '#10b981',
+  'Trans-Atlantic': '#f59e0b', 'Asia-Middle East': '#a78bfa',
+  'Europe-LatAm': '#ef4444', 'Asia-Oceania': '#06b6d4',
+};
+
+function initMap() {
+  window._mapInited = true;
+  _map = L.map('map', { center: [20, 20], zoom: 2, zoomControl: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© CARTO', maxZoom: 18
+  }).addTo(_map);
+
+  // Port markers
+  Object.entries(PORTS).forEach(([code, p]) => {
+    const isHub = p.type === 'mega-hub';
+    const col   = isHub ? '#60a5fa' : '#9ca3af';
+    const r     = isHub ? 7 : 5;
+    const circle = L.circleMarker([p.lat, p.lon], {
+      radius: r, color: col, fillColor: col, fillOpacity: 0.9, weight: 2
+    }).addTo(_map);
+    circle.bindTooltip(`<b>${code}</b><br>${p.name}<br><span style="color:#9ca3af">${p.type}</span>`, {
+      className: 'leaflet-tooltip-dark'
+    });
+  });
+
+  // Service arcs
+  _svcLayer = L.layerGroup();
+  SVC_ARCS.forEach(arc => {
+    if (!PORTS[arc.from] || !PORTS[arc.to]) return;
+    const col = CORRIDOR_COLORS[arc.corridor] || '#6b7280';
+    const from = PORTS[arc.from], to = PORTS[arc.to];
+    // Geodesic-ish: just straight line for demo
+    L.polyline([[from.lat, from.lon],[to.lat, to.lon]], {
+      color: col, weight: 2, opacity: 0.7, dashArray: '6 4'
+    }).bindTooltip(`${arc.svc}: ${arc.from} → ${arc.to}`).addTo(_svcLayer);
+  });
+  _svcLayer.addTo(_map);
+
+  // Cargo flow arcs
+  _flowLayer = L.layerGroup();
+  const maxTeu = Math.max(...FLOWS.map(f => f.teu));
+  FLOWS.forEach(f => {
+    if (!PORTS[f.o] || !PORTS[f.d]) return;
+    const from = PORTS[f.o], to = PORTS[f.d];
+    const weight = 1 + (f.teu / maxTeu) * 6;
+    L.polyline([[from.lat, from.lon],[to.lat, to.lon]], {
+      color: '#f59e0b', weight: weight, opacity: 0.5
+    }).bindTooltip(`${f.o} → ${f.d}: ${f.teu} TEU`).addTo(_flowLayer);
+  });
+}
+
+function setLayer(mode) {
+  document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (!_map) return;
+  if (mode === 'services') {
+    _map.addLayer(_svcLayer); _map.removeLayer(_flowLayer);
+  } else if (mode === 'flows') {
+    _map.addLayer(_flowLayer); _map.removeLayer(_svcLayer);
+  } else {
+    _map.addLayer(_svcLayer); _map.addLayer(_flowLayer);
+  }
+}
+
+// ── Inland map ────────────────────────────────────────────────────────────────
+window._inlandInited = false;
+
+function initInlandMap() {
+  window._inlandInited = true;
+  const imap = L.map('inland-map', { center: [51.0, 8.0], zoom: 5 });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© CARTO', maxZoom: 18
+  }).addTo(imap);
+
+  // Depot
+  L.circleMarker([DEPOT.lat, DEPOT.lon], {
+    radius: 10, color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 1, weight: 3
+  }).bindTooltip(`<b>DEPOT: ${DEPOT.name}</b>`, {permanent: false}).addTo(imap);
+
+  const ROUTE_COLORS = ['#3b82f6','#10b981','#f59e0b','#a78bfa','#ef4444','#06b6d4',
+                        '#fb923c','#34d399','#818cf8','#f472b6','#facc15','#2dd4bf'];
+
+  TRUCK_ROUTES.forEach((route, ri) => {
+    const col = ROUTE_COLORS[ri % ROUTE_COLORS.length];
+    // Draw route line: depot → stops → depot
+    const coords = [[DEPOT.lat, DEPOT.lon]];
+    route.stops.forEach(s => coords.push([s.lat, s.lon]));
+    coords.push([DEPOT.lat, DEPOT.lon]);
+
+    L.polyline(coords, { color: col, weight: 2.5, opacity: 0.85 }).addTo(imap);
+
+    route.stops.forEach((s, si) => {
+      L.circleMarker([s.lat, s.lon], {
+        radius: 6, color: col, fillColor: col, fillOpacity: 0.9, weight: 2
+      }).bindTooltip(`<b>${s.city}</b><br>${s.teu} TEU · Arr ${s.arr}<br>Route ${route.id}`).addTo(imap);
+    });
+  });
+
+  // Unserved locations
+  INLAND_LOC.forEach(loc => {
+    const served = TRUCK_ROUTES.some(r => r.stops.some(s => s.city === loc.city));
+    if (!served) {
+      L.circleMarker([loc.lat, loc.lon], {
+        radius: 5, color: '#ef4444', fillColor: '#1a0a0a', fillOpacity: 0.8, weight: 2,
+        dashArray: '4 2'
+      }).bindTooltip(`<b>${loc.city}</b> (unserved) — ${loc.demand_teu} TEU`).addTo(imap);
+    }
+  });
+}
+</script>
+</body>
+</html>

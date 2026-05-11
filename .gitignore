@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files
+.env
+*.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Ruff / linting
+.ruff_cache/
+
+# Docker
+*.log
+
+# Generated data (regenerate with: python -m core.data_generator)
+# Keep data/ tracked so the repo is runnable without running the generator first
+# data/*.json    ← intentionally NOT ignored
+
+# Generated dashboard (build with: python build_dashboard.py)
+# ShipRoute_Dashboard.html  ← intentionally NOT ignored
+
+# Old src/ directory (superseded by core/)
+src/
+
+# Symlink used for local dev pathing — not needed in repo
+core/data

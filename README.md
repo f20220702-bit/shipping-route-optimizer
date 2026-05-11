@@ -104,7 +104,7 @@ The API uses an in-memory store by design for the demo. The `StateStore` class i
 ### With Docker (recommended)
 
 ```bash
-git clone https://github.com/sai-f20220702/shipping-route-optimizer.git
+git clone https://github.com/f20220702-bit/shipping-route-optimizer.git
 cd shipping-route-optimizer
 docker compose up --build
 ```
@@ -114,7 +114,7 @@ API is available at `http://localhost:8000`. Docs at `http://localhost:8000/docs
 ### Local (Python 3.11+)
 
 ```bash
-git clone https://github.com/sai-f20220702/shipping-route-optimizer.git
+git clone https://github.com/f20220702-bit/shipping-route-optimizer.git
 cd shipping-route-optimizer
 
 python -m venv .venv
